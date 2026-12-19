@@ -52,8 +52,8 @@ function hist(){let k=0;
   (r.data||[]).forEach(addH);
   const d=document.querySelector('.dot');d&&d.remove()},300)}
 const x=document.createElement('div');
-x.textContent='✖';x.style.cssText='font-size:34px;height:48px;color:#888;visibility:hidden;transition:transform .1s';
-ptt.after(x);
+x.textContent='✖';x.style.cssText='font-size:34px;position:fixed;left:50%;bottom:150px;margin-left:-20px;width:40px;text-align:center;pointer-events:none;z-index:150;color:#888;visibility:hidden;transition:transform .1s';
+document.body.appendChild(x);
 let y0=0,cancel=false;
 ptt.addEventListener('pointerdown',e=>{y0=e.clientY;cancel=false;cancelNext=false;x.style.visibility='visible';x.style.color='#888';x.style.transform='scale(1)'});
 ptt.addEventListener('pointermove',e=>{
@@ -63,4 +63,10 @@ ptt.addEventListener('pointermove',e=>{
  x.style.color=cancel?'#e03131':'rgb('+Math.round(136+k*90)+','+Math.round(136-k*90)+','+Math.round(136-k*90)+')'});
 ['pointerup','pointercancel','pointerleave'].forEach(v=>ptt.addEventListener(v,()=>{
  if(x.style.visibility==='visible'){if(cancel)cancelNext=true;x.style.visibility='hidden'}}));
+})();
+(()=>{
+document.head.insertAdjacentHTML('beforeend','<style>html,body{overscroll-behavior-y:none}body.hold{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>');
+ptt.addEventListener('pointerdown',()=>document.body.classList.add('hold'));
+['pointerup','pointercancel','pointerleave'].forEach(v=>ptt.addEventListener(v,()=>document.body.classList.remove('hold')));
+ptt.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 })();
