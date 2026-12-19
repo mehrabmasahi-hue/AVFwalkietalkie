@@ -14,7 +14,7 @@ video{width:45%;max-width:260px;border-radius:10px;background:#000}#st{min-heigh
 <div id="app"><h3 id="room"></h3><div id="peers"></div><p id="st"></p>
 <button id="ptt">نگه دار و حرف بزن</button><br><button id="cam">📷 روشن/خاموش کردن دوربین</button>
 <div id="vids"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 const sb=supabase.createClient('https://fwfjadiqqopjyvhtaqmb.supabase.co','sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON');
 const $=i=>document.getElementById(i),id=Math.random().toString(36).slice(2,8);
@@ -64,4 +64,4 @@ async function sig(m){if(m.to!==id&&m.to!=='all')return;const f=m.from;
  else if(m.k==='ice'){const pc=pcs[(m.role==='o'?'i':'o')+f];pc&&pc.addIceCandidate(m.c).catch(()=>{})}
  else if(m.k==='bye'){const pc=pcs['i'+f];pc&&pc.close();delete pcs['i'+f];vid(f,null)}}
 function drop(f){['i','o'].forEach(r=>{pcs[r+f]&&pcs[r+f].close();delete pcs[r+f]});vid(f,null)}
-</script><script src="chat.js?v=11"></script><script src="ui.js?v=11"></script><script src="brand.js?v=11"></script><script src="admin.js?v=11"></script><script src="core.js?v=11"></script></body></html>
+</script><script src="chat.js?v=12"></script><script src="ui.js?v=12"></script><script src="brand.js?v=12"></script><script src="admin.js?v=12"></script><script src="core.js?v=12"></script></body></html>

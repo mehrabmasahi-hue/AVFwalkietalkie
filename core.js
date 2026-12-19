@@ -71,3 +71,11 @@ ptt.addEventListener('pointerdown',()=>document.body.classList.add('hold'));
 ptt.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 })();
 (()=>{const p=$('p1');if(p)p.prepend($('room'),$('peers'),$('st'))})();
+(()=>{
+const _c=sb.channel.bind(sb);
+sb.channel=(n,o)=>{const c=_c(n,o),os=c.subscribe.bind(c);
+ c.subscribe=cb=>os((s,e)=>{if(s!=='SUBSCRIBED')toast('اتصال بیسیم: '+s+(e&&e.message?' - '+e.message:''),9000);if(cb)cb(s,e)});
+ return c};
+const r0=sb.rpc.bind(sb);
+sb.rpc=(n,a)=>r0(n,a).then(r=>{if(r&&r.error)toast('خطای پایگاه داده ('+n+'): '+r.error.message,9000);return r});
+})();
