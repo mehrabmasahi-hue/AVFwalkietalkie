@@ -70,3 +70,4 @@ ptt.addEventListener('pointerdown',()=>document.body.classList.add('hold'));
 ['pointerup','pointercancel','pointerleave'].forEach(v=>ptt.addEventListener(v,()=>document.body.classList.remove('hold')));
 ptt.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 })();
+(()=>{const p=$('p1');if(p)p.prepend($('room'),$('peers'),$('st'))})();
