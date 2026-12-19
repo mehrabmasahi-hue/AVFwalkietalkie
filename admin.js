@@ -1,5 +1,5 @@
 (()=>{
-const adminId=()=>{const l=Object.values(ch.presenceState()).flat().sort((a,b)=>(a.t||1e15)-(b.t||1e15)||(a.id<b.id?-1:1));return l[0]?l[0].id:''};
+const adminId=()=>{const p=Object.values(ch.presenceState()).flat().find(p=>(p.name||'').toLowerCase()===window.ADMIN);return p?p.id:''};
 const isAdm=()=>adminId()===id;
 const S=(e,p)=>ch.send({type:'broadcast',event:e,payload:{from:id,...p}});
 let mode='',lockedBy='',wbOn=false,noticed=0,hist=[],buf=[],last=null,col='#111',wid=.006,facing='user',got={},rid='';
@@ -28,7 +28,7 @@ cv.onpointerdown=e=>{if(!isAdm())return;last=pt(e);cv.setPointerCapture(e.pointe
 cv.onpointermove=e=>{if(!last)return;const p=pt(e),s=mkseg(last,p);seg(s);hist.push(s);buf.push(s);last=p};
 cv.onpointerup=cv.onpointercancel=()=>{last=null};
 setInterval(()=>{if(buf.length&&typeof ch!=='undefined'&&ch){S('wb',{s:buf});buf=[]}},120);
-function notice(){const d=document.createElement('div');d.className='m';const b=document.createElement('b');b.textContent='🎨 اعلان';d.appendChild(b);d.appendChild(document.createTextNode('مدیر تخته نقاشی را باز کرد'));const k=document.createElement('button');k.textContent='👁 پیوستن و نگاه کردن به تخته';k.onclick=()=>{wbOn?openBoard(false):alert('تخته بسته شده')};d.appendChild(k);$('msgs').appendChild(d);$('msgs').scrollTop=1e9}
+function notice(){toast('🎨 مدیر تخته نقاشی را باز کرد',15000,[{t:'👁 پیوستن و نگاه کردن',f:()=>{wbOn?openBoard(false):toast('تخته بسته شده')}}])}
 async function startWb(){
  if(cam)$('cam').onclick();
  try{cam=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){alert('میکروفون اجازه نداد، تخته بدون صدا باز میشه')}
@@ -72,7 +72,7 @@ const H={
  mode(p){if(p.from!==adminId()||isAdm())return;lock(!!p.m);lockedBy=p.m?p.from:'';wbOn=p.m==='wb';
   if(p.m==='wb'&&!noticed){noticed=1;notice()}
   if(!p.m){noticed=0;hideBoard()}
-  if(p.m==='live'){hideBoard();$('tabs').children[1].click()}},
+  if(p.m==='live'){toast('🔴 مدیر پخش زنده را شروع کرد',8000);hideBoard();$('tabs').children[1].click()}},
  wb(p){if(p.from===adminId()&&!isAdm())p.s.forEach(seg)},
  wbclear(p){if(p.from===adminId()&&!isAdm())X.clearRect(0,0,cv.width,cv.height)},
  wbclose(p){if(p.from===adminId()&&!isAdm()){X.clearRect(0,0,cv.width,cv.height);hideBoard()}},

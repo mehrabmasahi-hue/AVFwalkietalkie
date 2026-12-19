@@ -13,7 +13,7 @@ sb.channel=(n,o)=>{const c=_c(n,o);
 function members(){
  const l=Object.values(ch.presenceState()).flat();
  if(!tr){tr=1;ch.track({id,name,t:T0})}
- l.sort((a,b)=>(a.t||1e15)-(b.t||1e15)||(a.id<b.id?-1:1));adm=l[0]?l[0].id:'';
+ adm=(l.find(p=>(p.name||'').toLowerCase()===window.ADMIN)||{}).id||'';
  const m=$('mem');m.innerHTML='';
  l.forEach(p=>{const s=document.createElement('span');s.textContent=(p.id===adm?'👑 ':'')+p.name;
   if(id===adm&&p.id!==id){const k=document.createElement('a');k.textContent=' ✖';k.style.cursor='pointer';
