@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بیسیم</title>
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سامانه یکپارچه ارتباطات کاکتوس</title>
 <style>
 :root{--bg:#f4f4f2;--fg:#1c1c1c;--card:#fff;--ac:#d9480f}
 @media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#eee;--card:#222}}
@@ -8,7 +8,7 @@ button{cursor:pointer}#ptt{width:200px;height:200px;border-radius:50%;background
 #ptt.on{background:#2b8a3e;transform:scale(.96)}#app{display:none}#vids{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 video{width:45%;max-width:260px;border-radius:10px;background:#000}#st{min-height:24px;font-size:14px;opacity:.8}
 </style></head><body>
-<div id="login"><h2>📻 بیسیم</h2>
+<div id="login"><h2>🌵 سامانه یکپارچه ارتباطات کاکتوس</h2>
 <input id="n" placeholder="اسم تو" maxlength="20"><input id="c" placeholder="کانال (پورت دلخواه)" maxlength="30">
 <button id="go">ورود</button><div id="err"></div></div>
 <div id="app"><h3 id="room"></h3><div id="peers"></div><p id="st"></p>
@@ -64,4 +64,4 @@ async function sig(m){if(m.to!==id&&m.to!=='all')return;const f=m.from;
  else if(m.k==='ice'){const pc=pcs[(m.role==='o'?'i':'o')+f];pc&&pc.addIceCandidate(m.c).catch(()=>{})}
  else if(m.k==='bye'){const pc=pcs['i'+f];pc&&pc.close();delete pcs['i'+f];vid(f,null)}}
 function drop(f){['i','o'].forEach(r=>{pcs[r+f]&&pcs[r+f].close();delete pcs[r+f]});vid(f,null)}
-</script><script src="chat.js"></script></body></html>
+</script><script src="chat.js"></script><script src="ui.js"></script></body></html>
