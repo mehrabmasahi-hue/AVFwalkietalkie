@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بیسیم</title>
+<style>
+:root{--bg:#f4f4f2;--fg:#1c1c1c;--card:#fff;--ac:#d9480f}
+@media(prefers-color-scheme:dark){:root{--bg:#141414;--fg:#eee;--card:#222}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--fg);padding:16px;text-align:center}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #8886;background:var(--card);color:var(--fg);width:100%;max-width:320px;margin:6px 0}
+button{cursor:pointer}#ptt{width:200px;height:200px;border-radius:50%;background:var(--ac);color:#fff;border:0;font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+#ptt.on{background:#2b8a3e;transform:scale(.96)}#app{display:none}#vids{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+video{width:45%;max-width:260px;border-radius:10px;background:#000}#st{min-height:24px;font-size:14px;opacity:.8}
+</style></head><body>
+<div id="login"><h2>📻 بیسیم</h2>
+<input id="n" placeholder="اسم تو" maxlength="20"><input id="c" placeholder="کانال (پورت دلخواه)" maxlength="30">
+<button id="go">ورود</button><div id="err"></div></div>
+<div id="app"><h3 id="room"></h3><div id="peers"></div><p id="st"></p>
+<button id="ptt">نگه دار و حرف بزن</button><br><button id="cam">📷 روشن/خاموش کردن دوربین</button>
+<div id="vids"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient('https://fwfjadiqqopjyvhtaqmb.supabase.co','sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON');
+const $=i=>document.getElementById(i),id=Math.random().toString(36).slice(2,8);
+let name,ch,mic,rec,cam=null,pcs={};
+const st=t=>$('st').textContent=t;
+$('n').value=localStorage.getItem('n')||'';$('c').value=localStorage.getItem('c')||'';
+$('go').onclick=async()=>{
+ name=$('n').value.trim();const c=$('c').value.trim();
+ if(!name||!c){$('err').textContent='اسم و کانال رو بنویس';return}
+ localStorage.setItem('n',name);localStorage.setItem('c',c);
+ try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('err').textContent='اجازه‌ی میکروفون رو بده و دوباره امتحان کن';return}
+ ch=sb.channel('room-'+c.toLowerCase(),{config:{broadcast:{self:false},presence:{key:id}}});
+ ch.on('broadcast',{event:'audio'},({payload})=>play(payload))
+  .on('broadcast',{event:'sig'},({payload})=>sig(payload))
+  .on('presence',{event:'sync'},peers)
+  .on('presence',{event:'join'},({newPresences})=>{if(cam)newPresences.forEach(p=>p.id!==id&&offer(p.id))})
+  .on('presence',{event:'leave'},({leftPresences})=>leftPresences.forEach(p=>drop(p.id)))
+  .subscribe(async s=>{if(s==='SUBSCRIBED'){await ch.track({id,name});$('login').style.display='none';$('app').style.display='block';$('room').textContent='کانال: '+c;st('آماده')}});
+};
+function peers(){const l=Object.values(ch.presenceState()).flat().map(p=>p.name+(p.id===id?' (تو)':''));$('peers').textContent='آنلاین: '+l.join('، ')}
+function play(p){st('🔊 '+p.name+' صحبت می‌کنه');const a=new Audio('data:'+p.mime+';base64,'+p.data);a.onended=()=>st('آماده');a.play().catch(()=>st('برای شنیدن یه بار صفحه رو لمس کن'))}
+const ptt=$('ptt');let chunks=[],t0=0;
+function start(e){e.preventDefault();if(rec)return;chunks=[];rec=new MediaRecorder(mic);t0=Date.now();
+ rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{const m=(rec.mimeType||'audio/webm').split(';')[0];rec=null;if(Date.now()-t0<300)return;
+  const r=new FileReader();r.onload=()=>{ch.send({type:'broadcast',event:'audio',payload:{name,mime:m,data:r.result.split(',')[1]}});st('ارسال شد ✓')};r.readAsDataURL(new Blob(chunks,{type:m}))};
+ rec.start();ptt.classList.add('on');st('🎙 داری صحبت می‌کنی...');setTimeout(()=>rec&&stop(),30000)}
+function stop(){if(rec&&rec.state==='recording')rec.stop();ptt.classList.remove('on')}
+ptt.addEventListener('pointerdown',start);['pointerup','pointercancel','pointerleave'].forEach(v=>ptt.addEventListener(v,stop));
+ptt.addEventListener('contextmenu',e=>e.preventDefault());
+const send=m=>ch.send({type:'broadcast',event:'sig',payload:m});
+const mk=()=>new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+$('cam').onclick=async()=>{
+ if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;Object.keys(pcs).filter(k=>k[0]==='o').forEach(k=>{pcs[k].close();delete pcs[k]});send({k:'bye',from:id,to:'all'});vid('me',null);return}
+ try{cam=await navigator.mediaDevices.getUserMedia({video:{width:480,height:360}})}catch(e){st('اجازه‌ی دوربین داده نشد');return}
+ vid('me',cam,true);Object.values(ch.presenceState()).flat().forEach(p=>p.id!==id&&offer(p.id))};
+function vid(k,s,mute){let v=$('v'+k);if(!s){v&&v.remove();return}
+ if(!v){v=document.createElement('video');v.id='v'+k;v.autoplay=true;v.playsInline=true;$('vids').appendChild(v)}v.muted=!!mute;v.srcObject=s}
+async function offer(to){const pc=mk();pcs['o'+to]=pc;cam.getTracks().forEach(t=>pc.addTrack(t,cam));
+ pc.onicecandidate=e=>e.candidate&&send({k:'ice',role:'o',from:id,to,c:e.candidate});
+ await pc.setLocalDescription(await pc.createOffer());send({k:'offer',from:id,to,sdp:pc.localDescription})}
+async function sig(m){if(m.to!==id&&m.to!=='all')return;const f=m.from;
+ if(m.k==='offer'){const pc=mk();pcs['i'+f]=pc;pc.ontrack=e=>vid(f,e.streams[0]);
+  pc.onicecandidate=e=>e.candidate&&send({k:'ice',role:'i',from:id,to:f,c:e.candidate});
+  await pc.setRemoteDescription(m.sdp);await pc.setLocalDescription(await pc.createAnswer());send({k:'answer',from:id,to:f,sdp:pc.localDescription})}
+ else if(m.k==='answer'){const pc=pcs['o'+f];pc&&await pc.setRemoteDescription(m.sdp)}
+ else if(m.k==='ice'){const pc=pcs[(m.role==='o'?'i':'o')+f];pc&&pc.addIceCandidate(m.c).catch(()=>{})}
+ else if(m.k==='bye'){const pc=pcs['i'+f];pc&&pc.close();delete pcs['i'+f];vid(f,null)}}
+function drop(f){['i','o'].forEach(r=>{pcs[r+f]&&pcs[r+f].close();delete pcs[r+f]});vid(f,null)}
+</script></body></html>
