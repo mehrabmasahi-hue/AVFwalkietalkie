@@ -136,3 +136,73 @@ if(am){const old=am.onclick;
   const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{ap.style.display='none';f()};ap.appendChild(b)};
   add('👑 تغییر مدیر',pickAdmin);add('✏️ تغییر نام گروه',rename);add('🎞 پخش ویدیو از گوشی',playVideo)}}
 })();
+(()=>{
+const U='https://fwfjadiqqopjyvhtaqmb.supabase.co',K='sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON';
+let S={},tok='';window.SUPER=0;
+async function rpc(n,a,show){
+ try{const r=await fetch(U+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a||{})});
+  const t=await r.text();
+  if(!r.ok){if(show)toast('خطا ('+n+'): '+t.slice(0,150),9000);return null}
+  return t?JSON.parse(t):null}catch(e){if(show)toast('خطای شبکه');return null}}
+const pv={w:0,c:0,m:0};
+const dis=(ids,k,off)=>{if(off){ids.forEach(i=>$(i).disabled=true);pv[k]=1}else if(pv[k]){ids.forEach(i=>$(i).disabled=false);pv[k]=0}};
+function apply(){
+ let ov=$('offov');
+ if(S.server_on==='0'&&!window.SUPER){
+  if(!ov){ov=document.createElement('div');ov.id='offov';
+   ov.style.cssText='position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;line-height:2';
+   ov.textContent='⛔ سرور خاموش است و ارائه خدمات ممکن نیست';document.body.appendChild(ov)}}
+ else if(ov)ov.remove();
+ const w=S.svc_walkie==='0',c=S.svc_camera==='0',m=S.svc_chat==='0';
+ dis(['ptt'],'w',w);dis(['cam'],'c',c);dis(['ct','cs','cf'],'m',m);
+ const tb=$('tabs');if(tb&&tb.children.length>2)[w,c,m].forEach((off,i)=>{tb.children[i].style.opacity=off?.4:1});
+ if(S.notice&&S.notice_id!==localStorage.getItem('seen_notice')&&!window.SUPER){
+  localStorage.setItem('seen_notice',S.notice_id);
+  toast('📢 '+S.notice,15000,[{t:'🔄 به‌روزرسانی صفحه',f:()=>location.reload()}])}}
+async function status(){const s=await rpc('get_status');if(s){S=s;apply()}}
+status();setInterval(status,20000);
+const el=(t,x,css,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(css)e.style.cssText=css;if(fn)e.onclick=fn;return e};
+function openPanel(t){
+ tok=t;window.SUPER=1;apply();$('login').style.display='none';
+ const ov=el('div','','position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--fg);overflow:auto;padding:14px;text-align:right');
+ document.body.appendChild(ov);
+ const call=(n,a)=>rpc(n,{p_token:tok,...a},1);
+ const btn=(x,f,c)=>el('button',x,'width:auto;margin:3px;padding:8px 12px;max-width:none'+(c?';background:'+c+';color:#fff':''),f);
+ const set=async(k,v)=>{await call('sup_set',{p_key:k,p_value:v});draw()};
+ async function draw(){
+  await status();
+  const o=await call('sup_overview');ov.innerHTML='';
+  if(!o){ov.append(el('p','جلسه منقضی شد یا خطا پیش آمد'),btn('بستن',()=>location.reload()));return}
+  ov.append(el('h2','🛠 مدیریت کل'),el('p','👥 کاربران: '+o.users+' | 💬 پیام‌ها: '+o.msgs+' | 💾 پایگاه داده: '+(o.db/1048576).toFixed(1)+' MB'));
+  const on=S.server_on!=='0';
+  ov.append(el('h3','سرور: '+(on?'🟢 روشن':'🔴 خاموش')),
+   btn(on?'⏻ خاموش کردن سرور برای همه':'⏻ روشن کردن سرور',()=>{if(confirm(on?'سرور برای همه خاموش بشه؟':'سرور روشن بشه؟'))set('server_on',on?'0':'1')},on?'#e03131':'#2f9e44'));
+  ov.append(el('h3','خدمات'));
+  [['svc_walkie','🎙 بیسیم'],['svc_camera','📹 دوربین'],['svc_chat','💬 پیام']].forEach(([k,l])=>{const s=S[k]!=='0';ov.append(btn(l+': '+(s?'روشن ✅':'خاموش ⛔'),()=>set(k,s?'0':'1')))});
+  const inp=el('input','','width:100%;max-width:none');inp.placeholder='اطلاعیه یا پیام به‌روزرسانی برای همه';
+  ov.append(el('h3','📢 اطلاعیه برای همه'),inp,btn('ارسال',()=>{if(inp.value.trim())set('notice',inp.value.trim())}),btn('حذف اطلاعیه',()=>set('notice','')));
+  ov.append(el('h3','📡 پورت‌ها'));
+  if(!o.ports.length)ov.append(el('p','هنوز پورتی ساخته نشده'));
+  o.ports.forEach(p=>{
+   const d=el('div','','background:var(--card);border-radius:12px;padding:10px;margin:8px 0;border:1px solid #8886');
+   d.append(el('b','پورت '+p.code+(p.title?' ('+p.title+')':'')+(p.off?' ⛔':'')),
+    el('div','👑 مدیر: '+p.admin+' | 💬 '+p.msgs+' پیام | 💾 '+(p.bytes/1024).toFixed(1)+' KB'),
+    btn(p.off?'فعال کردن':'غیرفعال کردن',async()=>{await call('sup_port',{p_code:p.code,p_off:!p.off});draw()}),
+    btn('🧹 پاک کردن پیام‌ها',async()=>{if(confirm('پیام‌های پورت '+p.code+' پاک بشه؟')){await call('sup_wipe',{p_what:'port',p_code:p.code});draw()}}));
+   ov.append(d)});
+  ov.append(el('h3','⚠️ منطقه‌ی خطر'),
+   btn('🗑 پاک کردن همه‌ی پیام‌ها',async()=>{if(confirm('همه‌ی پیام‌ها پاک بشه؟')){await call('sup_wipe',{p_what:'messages',p_code:''});draw()}},'#e03131'),
+   btn('☠️ پاک کردن کل اطلاعات',async()=>{if(prompt('اسم‌ها، مدیرها و پیام‌ها همه پاک میشن. برای تأیید بنویس: DELETE')==='DELETE'){await call('sup_wipe',{p_what:'all',p_code:''});draw()}},'#e03131'),
+   el('br'),btn('خروج',()=>location.reload()))}
+ draw()}
+const h2=document.querySelector('#login h2');let tp=0;
+h2.addEventListener('click',()=>{if(++tp>=5){tp=0;const n=$('n');n.readOnly=false;n.removeAttribute('maxlength');n.value='';n.focus();toast('ورود مدیریت: ایمیل رو در کادر اسم و پورت مدیریت رو در کادر کانال بنویس',7000)}});
+const og3=$('go').onclick;
+$('go').onclick=async()=>{
+ const n=$('n').value.trim(),c=$('c').value.trim();
+ if(n.includes('@')&&c){const t=await rpc('super_login',{p_name:n,p_port:c});if(t)return openPanel(t)}
+ await status();
+ if(S.server_on==='0'){$('err').textContent='⛔ سرور خاموش است و ارائه خدمات ممکن نیست';return}
+ if(c&&await rpc('port_off',{p_code:c})){$('err').textContent='⛔ این پورت موقتاً غیرفعال شده';return}
+ return og3()};
+})();

@@ -64,4 +64,4 @@ async function sig(m){if(m.to!==id&&m.to!=='all')return;const f=m.from;
  else if(m.k==='ice'){const pc=pcs[(m.role==='o'?'i':'o')+f];pc&&pc.addIceCandidate(m.c).catch(()=>{})}
  else if(m.k==='bye'){const pc=pcs['i'+f];pc&&pc.close();delete pcs['i'+f];vid(f,null)}}
 function drop(f){['i','o'].forEach(r=>{pcs[r+f]&&pcs[r+f].close();delete pcs[r+f]});vid(f,null)}
-</script><script src="chat.js?v=13"></script><script src="ui.js?v=13"></script><script src="brand.js?v=13"></script><script src="admin.js?v=13"></script><script src="core.js?v=13"></script></body></html>
+</script><script src="chat.js?v=14"></script><script src="ui.js?v=14"></script><script src="brand.js?v=14"></script><script src="admin.js?v=14"></script><script src="core.js?v=14"></script></body></html>
