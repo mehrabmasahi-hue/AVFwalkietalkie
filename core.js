@@ -79,3 +79,60 @@ sb.channel=(n,o)=>{const c=_c(n,o),os=c.subscribe.bind(c);
 const r0=sb.rpc.bind(sb);
 sb.rpc=(n,a)=>r0(n,a).then(r=>{if(r&&r.error)toast('خطای پایگاه داده ('+n+'): '+r.error.message,9000);return r});
 })();
+(()=>{
+const code=()=>$('c').value.trim().toLowerCase();
+const mine=()=>localStorage.getItem('myname')||name;
+const sec=()=>localStorage.getItem('cactus_secret');
+const setRoom=t=>{const r=$('room');if(r)r.textContent=t?('گروه: '+t):('کانال: '+$('c').value.trim())};
+const _c=sb.channel.bind(sb);
+sb.channel=(n,o)=>{const c=_c(n,o);
+ c.on('broadcast',{event:'title'},()=>{sb.rpc('get_title',{p_code:code()}).then(r=>r.data&&setRoom(r.data))})
+  .on('broadcast',{event:'newadmin'},async()=>{
+   const r=await sb.rpc('claim_channel',{p_code:code(),p_name:mine(),p_secret:sec()});
+   if(r.data){window.ADMIN=r.data.toLowerCase();ch.track({id,name,t:Date.now()});toast('👑 مدیر جدید: '+r.data,6000)}});
+ return c};
+const og2=$('go').onclick;
+$('go').onclick=async()=>{
+ await og2();let k=0;
+ const iv=setInterval(async()=>{
+  if(++k>40)return clearInterval(iv);
+  if($('app').style.display!=='block')return;
+  clearInterval(iv);
+  const r=await sb.rpc('get_title',{p_code:code()});if(r.data)setRoom(r.data)},300)};
+async function rename(){
+ const t=prompt('نام جدید گروه:');if(!t||!t.trim())return;
+ const r=await sb.rpc('set_title',{p_code:code(),p_name:mine(),p_secret:sec(),p_title:t});
+ if(r.data){setRoom(t.trim());ch.send({type:'broadcast',event:'title',payload:{}})}
+ else toast('فقط مدیر می‌تونه نام گروه رو عوض کنه')}
+function pickAdmin(){
+ const l=Object.values(ch.presenceState()).flat().filter(p=>p.id!==id);
+ if(!l.length)return toast('کسی دیگه‌ای آنلاین نیست');
+ toast('مدیر جدید رو انتخاب کن',15000,l.map(p=>({t:p.name,f:async()=>{
+  if(!confirm('مدیریت به '+p.name+' داده بشه؟'))return;
+  const r=await sb.rpc('transfer_admin',{p_code:code(),p_name:mine(),p_secret:sec(),p_new:p.name});
+  if(!r.data)return toast('انتقال انجام نشد');
+  window.ADMIN=r.data.toLowerCase();
+  ch.send({type:'broadcast',event:'newadmin',payload:{}});
+  ch.track({id,name,t:Date.now()});toast('👑 مدیر جدید: '+r.data,6000)}})))}
+function playVideo(){
+ const i=document.createElement('input');i.type='file';i.accept='video/*';
+ i.onchange=async()=>{
+  const f=i.files[0];if(!f)return;
+  if(cam)$('cam').onclick();
+  const v=document.createElement('video');
+  v.src=URL.createObjectURL(f);v.playsInline=true;v.style.display='none';document.body.appendChild(v);
+  try{await v.play()}catch(e){return toast('پخش ویدیو شروع نشد')}
+  if(!v.captureStream)return toast('مرورگرت از این قابلیت پشتیبانی نمی‌کنه');
+  cam=v.captureStream();
+  v.onended=()=>{ch.send({type:'broadcast',event:'mode',payload:{from:id,m:''}});$('cam').onclick();v.remove()};
+  ch.send({type:'broadcast',event:'mode',payload:{from:id,m:'live'}});
+  vid('me',cam,true);
+  Object.values(ch.presenceState()).flat().forEach(p=>p.id!==id&&offer(p.id));
+  toast('🎞 پخش ویدیو برای همه شروع شد')};
+ i.click()}
+const am=$('am');
+if(am){const old=am.onclick;
+ am.onclick=()=>{old();const ap=$('apop');if(ap.style.display!=='block')return;
+  const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{ap.style.display='none';f()};ap.appendChild(b)};
+  add('👑 تغییر مدیر',pickAdmin);add('✏️ تغییر نام گروه',rename);add('🎞 پخش ویدیو از گوشی',playVideo)}}
+})();
