@@ -274,3 +274,11 @@ new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{
   const t=document.createElement('span'),d=new Date();t.className='tm';
   t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');n.appendChild(t)}}))).observe(msgs,{childList:true});
 })();
+/*cactus-zoom*/
+(()=>{
+document.head.insertAdjacentHTML('beforeend','<style>#vids video{cursor:pointer}#vids video.big{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:120;border-radius:0;object-fit:contain;background:#000}</style>');
+$('vids').addEventListener('click',e=>{
+ const v=e.target.closest('video');if(!v)return;
+ v.classList.toggle('big');
+ if(v.classList.contains('big'))toast('برای کوچک کردن دوباره لمس کن',2500)});
+})();
