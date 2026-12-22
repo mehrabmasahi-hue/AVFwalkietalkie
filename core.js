@@ -139,11 +139,29 @@ if(am){const old=am.onclick;
 (()=>{
 const U='https://fwfjadiqqopjyvhtaqmb.supabase.co',K='sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON';
 let S={},tok='';window.SUPER=0;
-async function rpc(n,a,show){
- try{const r=await fetch(U+'/rest/v1/rpc/'+n,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a||{})});
+const CSS=`#apop{border-radius:18px!important;padding:8px!important;min-width:250px!important;border:1px solid #8883}#apop button{text-align:right;border:0!important;background:transparent!important;padding:12px 14px!important;border-radius:12px;margin:2px 0!important;font-size:15px}#apop button:active{background:#8882!important}#am{box-shadow:0 4px 14px #0003;background:var(--card)}
+.sp{position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--fg);overflow:auto;padding:0 14px 60px;text-align:right}.sp *{box-sizing:border-box}
+.sp .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:12px 0;background:var(--bg)}.sp h2{margin:0;font-size:20px}
+.sp .card{background:var(--card);border:1px solid #8883;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 10px #0001}.sp .card h3{margin:0 0 8px;font-size:15px}
+.sp .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sp .stat{background:var(--card);border:1px solid #8883;border-radius:14px;padding:12px 4px;text-align:center}
+.sp .stat b{display:block;font-size:20px}.sp .stat span{font-size:12px;opacity:.7}
+.sp .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}
+.sp .sw{position:relative;width:50px;height:28px;border-radius:14px;background:#8885;border:0;padding:0;margin:0;flex:none;transition:.2s}
+.sp .sw::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sp .sw.on{background:#2f9e44}.sp .sw.on::after{right:25px}
+.sp .chip{display:inline-block;padding:3px 10px;border-radius:12px;background:#8882;font-size:12px;margin:2px}
+.sp .bar{height:6px;border-radius:3px;background:#8883;overflow:hidden;margin:8px 0}.sp .bar i{display:block;height:100%;background:var(--ac)}
+.sp .b{width:auto;max-width:none;margin:3px;padding:8px 12px;border-radius:10px;font-size:13px}.sp .red{background:#e03131;color:#fff;border-color:#e03131}
+.sp textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid #8886;padding:10px;background:var(--bg);color:var(--fg);font:inherit}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+CSS+'</style>');
+async function rpc(n,a,show,ms){
+ const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||8000);
+ try{const r=await fetch(U+'/rest/v1/rpc/'+n,{method:'POST',signal:ac.signal,headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a||{})});
   const t=await r.text();
   if(!r.ok){if(show)toast('خطا ('+n+'): '+t.slice(0,150),9000);return null}
-  return t?JSON.parse(t):null}catch(e){if(show)toast('خطای شبکه');return null}}
+  return t?JSON.parse(t):null}
+ catch(e){if(show)toast('اتصال به سرور برقرار نشد ('+n+')',6000);return null}
+ finally{clearTimeout(tm)}}
 const pv={w:0,c:0,m:0};
 const dis=(ids,k,off)=>{if(off){ids.forEach(i=>$(i).disabled=true);pv[k]=1}else if(pv[k]){ids.forEach(i=>$(i).disabled=false);pv[k]=0}};
 function apply(){
@@ -159,50 +177,100 @@ function apply(){
  if(S.notice&&S.notice_id!==localStorage.getItem('seen_notice')&&!window.SUPER){
   localStorage.setItem('seen_notice',S.notice_id);
   toast('📢 '+S.notice,15000,[{t:'🔄 به‌روزرسانی صفحه',f:()=>location.reload()}])}}
-async function status(){const s=await rpc('get_status');if(s){S=s;apply()}}
+async function status(ms){const s=await rpc('get_status',{},0,ms);if(s){S=s;apply()}return !!s}
 status();setInterval(status,20000);
 const el=(t,x,css,fn)=>{const e=document.createElement(t);if(x)e.textContent=x;if(css)e.style.cssText=css;if(fn)e.onclick=fn;return e};
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
 function openPanel(t){
  tok=t;window.SUPER=1;apply();$('login').style.display='none';
- const ov=el('div','','position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--fg);overflow:auto;padding:14px;text-align:right');
- document.body.appendChild(ov);
+ const ov=el('div');ov.className='sp';document.body.appendChild(ov);
  const call=(n,a)=>rpc(n,{p_token:tok,...a},1);
- const btn=(x,f,c)=>el('button',x,'width:auto;margin:3px;padding:8px 12px;max-width:none'+(c?';background:'+c+';color:#fff':''),f);
+ const card=(title)=>{const c=el('div');c.className='card';if(title)c.append(el('h3',title));ov.append(c);return c};
+ const chip=x=>{const s=el('span',x);s.className='chip';s.dir='auto';return s};
+ const btn=(x,f,cls)=>{const e=el('button',x,'',f);e.className='b '+(cls||'');return e};
+ const sw=(label,on,f)=>{const r=el('div');r.className='row';const s=el('button');s.className='sw'+(on?' on':'');s.onclick=f;r.append(el('span',label),s);return r};
  const set=async(k,v)=>{await call('sup_set',{p_key:k,p_value:v});draw()};
  async function draw(){
   await status();
   const o=await call('sup_overview');ov.innerHTML='';
-  if(!o){ov.append(el('p','جلسه منقضی شد یا خطا پیش آمد'),btn('بستن',()=>location.reload()));return}
-  ov.append(el('h2','🛠 مدیریت کل'),el('p','👥 کاربران: '+o.users+' | 💬 پیام‌ها: '+o.msgs+' | 💾 پایگاه داده: '+(o.db/1048576).toFixed(1)+' MB'));
-  const on=S.server_on!=='0';
-  ov.append(el('h3','سرور: '+(on?'🟢 روشن':'🔴 خاموش')),
-   btn(on?'⏻ خاموش کردن سرور برای همه':'⏻ روشن کردن سرور',()=>{if(confirm(on?'سرور برای همه خاموش بشه؟':'سرور روشن بشه؟'))set('server_on',on?'0':'1')},on?'#e03131':'#2f9e44'));
-  ov.append(el('h3','خدمات'));
-  [['svc_walkie','🎙 بیسیم'],['svc_camera','📹 دوربین'],['svc_chat','💬 پیام']].forEach(([k,l])=>{const s=S[k]!=='0';ov.append(btn(l+': '+(s?'روشن ✅':'خاموش ⛔'),()=>set(k,s?'0':'1')))});
-  const inp=el('input','','width:100%;max-width:none');inp.placeholder='اطلاعیه یا پیام به‌روزرسانی برای همه';
-  ov.append(el('h3','📢 اطلاعیه برای همه'),inp,btn('ارسال',()=>{if(inp.value.trim())set('notice',inp.value.trim())}),btn('حذف اطلاعیه',()=>set('notice','')));
-  ov.append(el('h3','📡 پورت‌ها'));
-  if(!o.ports.length)ov.append(el('p','هنوز پورتی ساخته نشده'));
+  if(!o){const c=card('⚠️ خطا');c.append(el('p','جلسه منقضی شده یا ارتباط با سرور برقرار نیست'),btn('بستن',()=>location.reload()));return}
+  const top=el('div');top.className='top';top.append(el('h2','🛠 مدیریت کل'),btn('خروج',()=>location.reload()));ov.append(top);
+  const st=el('div');st.className='stats';
+  [['👥',o.users,'کاربر'],['💬',o.msgs,'پیام'],['💾',fmt(o.db),'پایگاه داده']].forEach(([i,v,l])=>{const d=el('div');d.className='stat';d.append(el('b',i+' '+v),el('span',l));st.append(d)});
+  ov.append(st);
+  const on=S.server_on!=='0',c1=card('🖥 سرور و خدمات');
+  c1.append(sw('⏻ سرور: '+(on?'روشن':'خاموش'),on,()=>{if(confirm(on?'سرور برای همه خاموش بشه؟':'سرور روشن بشه؟'))set('server_on',on?'0':'1')}));
+  [['svc_walkie','🎙 خدمات بیسیم'],['svc_camera','📹 خدمات دوربین'],['svc_chat','💬 خدمات پیام']].forEach(([k,l])=>{const s=S[k]!=='0';c1.append(sw(l,s,()=>set(k,s?'0':'1')))});
+  if(!on)c1.append(el('p','کاربران پیام «سرور خاموش است و ارائه خدمات ممکن نیست» می‌بینند.','font-size:12px;opacity:.7'));
+  const c2=card('📢 اطلاعیه برای همه (مثلاً به‌روزرسانی)'),ta=el('textarea');ta.placeholder='متن اطلاعیه...';
+  if(S.notice)c2.append(chip('فعلی: '+S.notice));
+  c2.append(ta,btn('ارسال برای همه',()=>{if(ta.value.trim())set('notice',ta.value.trim())}),btn('حذف اطلاعیه',()=>set('notice','')));
+  const c3=card('📡 پورت‌ها ('+o.ports.length+')');
+  if(!o.ports.length)c3.append(el('p','هنوز پورتی ساخته نشده'));
+  const mx=Math.max(1,...o.ports.map(p=>p.msgs));
   o.ports.forEach(p=>{
-   const d=el('div','','background:var(--card);border-radius:12px;padding:10px;margin:8px 0;border:1px solid #8886');
-   d.append(el('b','پورت '+p.code+(p.title?' ('+p.title+')':'')+(p.off?' ⛔':'')),
-    el('div','👑 مدیر: '+p.admin+' | 💬 '+p.msgs+' پیام | 💾 '+(p.bytes/1024).toFixed(1)+' KB'),
-    btn(p.off?'فعال کردن':'غیرفعال کردن',async()=>{await call('sup_port',{p_code:p.code,p_off:!p.off});draw()}),
+   const d=el('div','','border-top:1px solid #8883;padding:10px 0');
+   const h=el('div','','display:flex;justify-content:space-between;align-items:center');
+   h.append(el('b','پورت '+p.code),chip(p.off?'⛔ غیرفعال':'🟢 فعال'));
+   const bar=el('div');bar.className='bar';const i=el('i');i.style.width=Math.round(p.msgs/mx*100)+'%';bar.append(i);
+   d.append(h,chip('👑 '+p.admin),chip('💬 '+p.msgs+' پیام'),chip('💾 '+fmt(p.bytes)));
+   if(p.title)d.append(chip('✏️ '+p.title));
+   d.append(bar,
+    btn(p.off?'✅ فعال کردن':'⛔ غیرفعال کردن',async()=>{await call('sup_port',{p_code:p.code,p_off:!p.off});draw()}),
     btn('🧹 پاک کردن پیام‌ها',async()=>{if(confirm('پیام‌های پورت '+p.code+' پاک بشه؟')){await call('sup_wipe',{p_what:'port',p_code:p.code});draw()}}));
-   ov.append(d)});
-  ov.append(el('h3','⚠️ منطقه‌ی خطر'),
-   btn('🗑 پاک کردن همه‌ی پیام‌ها',async()=>{if(confirm('همه‌ی پیام‌ها پاک بشه؟')){await call('sup_wipe',{p_what:'messages',p_code:''});draw()}},'#e03131'),
-   btn('☠️ پاک کردن کل اطلاعات',async()=>{if(prompt('اسم‌ها، مدیرها و پیام‌ها همه پاک میشن. برای تأیید بنویس: DELETE')==='DELETE'){await call('sup_wipe',{p_what:'all',p_code:''});draw()}},'#e03131'),
-   el('br'),btn('خروج',()=>location.reload()))}
+   c3.append(d)});
+  const c4=card('⚠️ منطقه‌ی خطر');c4.style.borderColor='#e03131';
+  c4.append(btn('🗑 پاک کردن همه‌ی پیام‌ها',async()=>{if(confirm('همه‌ی پیام‌ها پاک بشه؟')){await call('sup_wipe',{p_what:'messages',p_code:''});draw()}},'red'),
+   btn('☠️ پاک کردن کل اطلاعات',async()=>{if(prompt('اسم‌ها، مدیرها و پیام‌ها همه پاک میشن. برای تأیید بنویس: DELETE')==='DELETE'){await call('sup_wipe',{p_what:'all',p_code:''});draw()}},'red'))}
  draw()}
 const h2=document.querySelector('#login h2');let tp=0;
 h2.addEventListener('click',()=>{if(++tp>=5){tp=0;const n=$('n');n.readOnly=false;n.removeAttribute('maxlength');n.value='';n.focus();toast('ورود مدیریت: ایمیل رو در کادر اسم و پورت مدیریت رو در کادر کانال بنویس',7000)}});
 const og3=$('go').onclick;
 $('go').onclick=async()=>{
  const n=$('n').value.trim(),c=$('c').value.trim();
- if(n.includes('@')&&c){const t=await rpc('super_login',{p_name:n,p_port:c});if(t)return openPanel(t)}
- await status();
+ $('err').textContent='⏳ در حال بررسی...';
+ if(n.includes('@')&&c){const t=await rpc('super_login',{p_name:n,p_port:c},0,6000);if(t)return openPanel(t)}
+ await status(4000);
  if(S.server_on==='0'){$('err').textContent='⛔ سرور خاموش است و ارائه خدمات ممکن نیست';return}
- if(c&&await rpc('port_off',{p_code:c})){$('err').textContent='⛔ این پورت موقتاً غیرفعال شده';return}
+ if(c&&await rpc('port_off',{p_code:c},0,4000)){$('err').textContent='⛔ این پورت موقتاً غیرفعال شده';return}
+ $('err').textContent='';
  return og3()};
+})();
+(()=>{
+const css=`html[data-theme=dark]{--bg:#141414;--fg:#eee;--card:#222}html[data-theme=light]{--bg:#f4f4f2;--fg:#1c1c1c;--card:#fff}
+body{min-height:100vh;background-attachment:fixed;background-image:radial-gradient(900px 500px at 50% -10%,#ff8a5c26,transparent);transition:background .3s}
+#login,#app{animation:fin .4s ease}@keyframes fin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#login{max-width:360px;margin:6vh auto 0;padding:24px 18px;background:var(--card);border:1px solid #8883;border-radius:26px;box-shadow:0 14px 44px #0002}
+input{border-radius:14px!important;padding:14px!important}button{transition:transform .12s}button:active{transform:scale(.97)}
+#go{background:var(--ac);color:#fff;border:0;font-weight:700;box-shadow:0 6px 18px #d9480f55}
+#ptt{box-shadow:0 10px 30px #d9480f66}#ptt.on{animation:pu 1.1s infinite}@keyframes pu{0%{box-shadow:0 0 0 0 #2b8a3e77}100%{box-shadow:0 0 0 40px #2b8a3e00}}
+#ptt.rx{background:#1c7ed6;animation:pr 1.1s infinite}@keyframes pr{0%{box-shadow:0 0 0 0 #1c7ed677}100%{box-shadow:0 0 0 40px #1c7ed600}}
+#msgs{border-radius:20px;background:var(--card)}.m{width:fit-content;max-width:85%;border-radius:16px 16px 16px 4px!important}
+.m.me{margin-right:auto;background:var(--ac)!important;color:#fff;border-radius:16px 16px 4px 16px!important}.m.me a{color:#fff}
+.m .tm{display:block;font-size:10px;opacity:.55;text-align:left;margin-top:2px}
+.rchip{padding:6px 12px;border-radius:14px;background:#8882;font-size:13px;cursor:pointer}
+#thm{position:fixed;top:10px;right:10px;z-index:60;width:44px;height:44px;border-radius:50%;padding:0;margin:0;font-size:20px;background:var(--card);box-shadow:0 4px 14px #0003}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+const root=document.documentElement,tb=document.createElement('button');tb.id='thm';
+const ap=()=>{const t=localStorage.getItem('theme')||'auto';if(t==='auto')root.removeAttribute('data-theme');else root.dataset.theme=t;tb.textContent={auto:'🌗',light:'☀️',dark:'🌙'}[t]};
+tb.onclick=()=>{const o=['auto','light','dark'],t=localStorage.getItem('theme')||'auto';localStorage.setItem('theme',o[(o.indexOf(t)+1)%3]);ap()};
+document.body.appendChild(tb);ap();
+const rp=()=>JSON.parse(localStorage.getItem('ports')||'[]');
+const box=document.createElement('div');box.style.cssText='margin:4px 0;display:flex;gap:6px;flex-wrap:wrap;justify-content:center';
+$('c').after(box);
+const draw=()=>{box.innerHTML='';rp().forEach(p=>{const c=document.createElement('span');c.textContent='📡 '+p;c.className='rchip';c.onclick=()=>{$('c').value=p};box.appendChild(c)})};draw();
+const msgs=$('msgs');
+$('go').addEventListener('click',()=>{
+ const v=$('c').value.trim();
+ if(v&&!/@/.test($('n').value))localStorage.setItem('ports',JSON.stringify([v,...rp().filter(x=>x!==v)].slice(0,5)));
+ msgs.dataset.ready='';setTimeout(()=>msgs.dataset.ready='1',4500)});
+let ac;
+const beep=(f,d)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+ptt.addEventListener('pointerdown',()=>beep(880,.08));
+ptt.addEventListener('pointerup',()=>beep(620,.1));
+new MutationObserver(()=>{const rx=$('st').textContent.startsWith('🔊');if(rx&&!ptt.classList.contains('rx'))beep(740,.07);ptt.classList.toggle('rx',rx)}).observe($('st'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(r=>r.forEach(x=>x.addedNodes.forEach(n=>{
+ if(msgs.dataset.ready==='1'&&n.classList&&n.classList.contains('m')&&!n.querySelector('.tm')){
+  const t=document.createElement('span'),d=new Date();t.className='tm';
+  t.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');n.appendChild(t)}}))).observe(msgs,{childList:true});
 })();
