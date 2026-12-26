@@ -455,3 +455,43 @@ let t=$('thm');
 if(!t){t=document.createElement('button');t.id='thm';document.body.appendChild(t)}
 t.textContent='🎨';t.onclick=sheet;
 })();
+/*cactus-beauty*/
+(()=>{
+const css=`
+body::before{animation:drift 18s ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-3%,2%,0) scale(1.1)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 150px at 18% 28%,color-mix(in srgb,var(--ac) 16%,transparent),transparent),radial-gradient(circle 220px at 84% 72%,color-mix(in srgb,var(--ac2) 16%,transparent),transparent),radial-gradient(circle 100px at 70% 16%,color-mix(in srgb,var(--ac) 12%,transparent),transparent);animation:flt 14s ease-in-out infinite alternate}
+@keyframes flt{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+#login h2 span,#app>div:first-child b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+#login h2 img{animation:flo 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 16px color-mix(in srgb,var(--ac) 45%,transparent))}
+@keyframes flo{50%{transform:translateY(-7px)}}
+#login{box-shadow:0 20px 60px #0003,inset 0 1px 0 #fff6}
+input{background:color-mix(in srgb,var(--card) 85%,transparent)!important;border:1px solid #8833!important;transition:box-shadow .2s,border-color .2s}
+input:focus{outline:0;border-color:var(--ac)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent)}
+#go{position:relative;overflow:hidden;font-size:17px;padding:15px}
+#go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#fff5 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.5s infinite}
+@keyframes shine{to{transform:translateX(120%)}}
+#ptt{position:relative;width:216px;height:216px;font-size:21px}
+#ptt::before{content:"";position:absolute;inset:7% 15% 52% 15%;border-radius:50%;background:linear-gradient(#fff7,transparent);pointer-events:none}
+#ptt:not(.on):not(.rx){animation:breathe 3.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.03);outline-width:14px}}
+#tabs{background:color-mix(in srgb,var(--card) 60%,transparent);box-shadow:0 16px 44px #0003,inset 0 1px 0 #fff7;border-color:#fff4}
+#tabs button .ic{display:block;transition:transform .25s}#tabs button.on .ic{transform:translateY(-2px) scale(1.2)}
+.m{border:1px solid #8822}.m.me{background:var(--grad)!important;border-color:transparent}
+#msgs{scroll-behavior:smooth;box-shadow:0 12px 34px #0001}
+#row{background:color-mix(in srgb,var(--card) 72%,transparent);padding:6px;border-radius:30px;border:1px solid #8822;margin-top:12px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#row input{border:0!important;background:transparent!important;box-shadow:none!important}
+#vids video{border-radius:22px;object-fit:cover;background:#111;border:2px solid color-mix(in srgb,var(--ac) 45%,transparent);box-shadow:0 10px 28px #0004}
+div[style*="z-index:200"]>div{animation:tin .3s ease;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:18px!important;box-shadow:0 12px 34px #0004!important}
+@keyframes tin{from{opacity:0;transform:translateY(-14px) scale(.95)}}
+@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.1)}to{transform:none;opacity:1}}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+const sp=document.createElement('div');
+sp.style.cssText='position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);transition:opacity .5s';
+sp.innerHTML='<img src="logo.png" alt="" style="width:112px;height:112px;border-radius:30px;animation:pop .8s ease both;box-shadow:0 22px 54px color-mix(in srgb,var(--ac) 45%,transparent)"><b style="font-size:18px;opacity:.85">سامانه یکپارچه ارتباطات کاکتوس</b>';
+document.body.appendChild(sp);
+setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),500)},1000);
+const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+ptt.addEventListener('pointerdown',()=>vib(25));
+const tb=$('tabs');if(tb)tb.addEventListener('click',()=>vib(10));
+})();
