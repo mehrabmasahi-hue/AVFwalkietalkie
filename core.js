@@ -495,3 +495,103 @@ const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 ptt.addEventListener('pointerdown',()=>vib(25));
 const tb=$('tabs');if(tb)tb.addEventListener('click',()=>vib(10));
 })();
+/*cactus-rules*/
+(()=>{
+const U='https://fwfjadiqqopjyvhtaqmb.supabase.co',K='sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON',VER='1';
+async function rpc(n,a,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||6000);
+ try{const r=await fetch(U+'/rest/v1/rpc/'+n,{method:'POST',signal:ac.signal,headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a||{})});
+  const t=await r.text();return r.ok&&t?JSON.parse(t):null}catch(e){return null}finally{clearTimeout(tm)}}
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const css=`.tcrow{display:flex;align-items:center;gap:8px;margin:12px auto;max-width:320px;font-size:13px;text-align:right}
+.tcrow input{width:22px!important;height:22px;min-width:22px;padding:0!important;margin:0!important;accent-color:var(--ac)}.tcrow a{color:var(--ac);text-decoration:underline;cursor:pointer;white-space:nowrap}
+@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.rl-ov{position:fixed;inset:0;z-index:400;background:#0009;display:flex;align-items:center;justify-content:center;padding:14px;animation:pf .25s ease}
+.rl-box{width:100%;max-width:440px;max-height:88vh;overflow:auto;background:var(--card);color:var(--fg);border-radius:24px;padding:20px;text-align:right;line-height:1.9;box-shadow:0 24px 70px #0006}
+.rl-box h3{margin:0 0 10px;font-size:17px}.rl-box h4{margin:12px 0 2px;color:var(--ac);font-size:14px}.rl-box p{margin:0;font-size:13px;opacity:.9}.rl-box button{margin-top:16px;max-width:none}
+@keyframes pf{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes mi{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+#p1,#p2,#p3,.sp .card{animation:pf .35s ease both}.m{animation:mi .3s ease both}
+#tabs button{transition:background .25s,transform .2s}#ptt{transition:transform .15s,box-shadow .25s}`;
+document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
+const RULES=[
+['۱. ماهیت و هدف','سامانه یکپارچه ارتباطات کاکتوس فقط برای ارتباط معلم با دانش‌آموزان و ارتباط معلمان با یکدیگر ساخته شده است. هر استفاده‌ی دیگر خارج از این هدف مجاز نیست.'],
+['۲. اختیاری بودن','استفاده از این سامانه کاملاً اختیاری است و هیچ الزامی برای استفاده از آن وجود ندارد. هر زمان که بخواهید می‌توانید از آن خارج شوید.'],
+['۳. رایگان بودن','این سامانه کاملاً رایگان است. هیچ مبلغی دریافت نمی‌شود. اگر کسی به نام این سامانه از شما پول یا هر چیز دیگری خواست، نپردازید و موضوع را به مدیر گزارش دهید.'],
+['۴. نبود مجوز رسمی','این سامانه به‌صورت داوطلبانه و برای افراد مشخص فعالیت می‌کند و تحت نظارت یا تأیید هیچ سازمان، نهاد یا مرجع رسمی نیست و گواهینامه‌ی رسمی ندارد.'],
+['۵. نگهداری اطلاعات','سامانه هیچ تعهدی برای نگهداری فایل‌ها، پیام‌ها و اطلاعات شما ندارد و ممکن است هر زمان بدون اطلاع قبلی حذف شوند. پیام‌های پورت‌های ۱ تا ۱۰ حداکثر حدود دو هفته نگهداری و سپس به‌طور خودکار پاک می‌شوند. اطلاعات مهم را جای دیگری نگه دارید.'],
+['۶. جایگزین فضای ابری نیست','نگهداری فایل‌ها در سامانه یا استفاده از آن به‌جای فضای ابری ممنوع است و این‌گونه محتوا بدون اخطار حذف می‌شود.'],
+['۷. محتوای ممنوع','ارسال محتوای غیرقانونی، توهین، تهدید، آزار، تبلیغات، یا محتوایی که حقوق دیگران را نقض کند ممنوع است. استفاده از پورت‌هایی که مدیر سامانه آن‌ها را تأیید یا فعال نکرده نیز مجاز نیست.'],
+['۸. مسئولیت کاربر','هر کاربر مسئول تمام محتوایی است که ارسال می‌کند. در صورت ایجاد زیان برای دیگران یا سامانه، مسئولیت آن با خود کاربر است و مالک سامانه حق پیگیری قانونی را مطابق قوانین جاری کشور برای خود محفوظ می‌دارد.'],
+['۹. مدیریت پورت‌ها','مدیر هر پورت و مالک سامانه می‌توانند محتوا را بررسی و حذف کنند، کاربر را از پورت خارج یا مسدود کنند، و پورت یا کل سامانه را موقتاً یا دائماً غیرفعال کنند.'],
+['۱۰. حریم خصوصی','اسم شما برای همیشه ثبت می‌شود. متن پیام‌ها فقط در پورت‌های ۱ تا ۱۰ ذخیره می‌شوند. عکس پروفایل کوچک شما همراه پیام‌هایتان برای اعضای همان پورت ارسال می‌شود. صدا و تصویر زنده ذخیره نمی‌شوند.'],
+['۱۱. بدون ضمانت','سامانه بدون هیچ ضمانتی ارائه می‌شود. قطعی، خطا یا از دست رفتن پیام ممکن است رخ دهد و مالک سامانه مسئول خسارت‌های ناشی از آن نیست.'],
+['۱۲. دانش‌آموزان زیر ۱۸ سال','استفاده‌ی دانش‌آموزان زیر ۱۸ سال باید با اطلاع ولی یا معلم آن‌ها باشد.'],
+['۱۳. تغییر قوانین','این قوانین ممکن است در هر زمان تغییر کند و ادامه‌ی استفاده از سامانه به معنای پذیرش نسخه‌ی جدید است.'],
+['۱۴. نحوه‌ی پذیرش','زدن تیک «قوانین را می‌پذیرم» و سپس دکمه‌ی ورود به پورت، به معنای پذیرش کامل تمام قوانین بالا (و قوانینی است که ممکن است بعداً اضافه شود) است.']];
+function showRules(){
+ const ov=document.createElement('div');ov.className='rl-ov';ov.onclick=e=>{if(e.target===ov)ov.remove()};
+ const b=document.createElement('div');b.className='rl-box';ov.append(b);
+ const add=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;b.append(e);return e};
+ add('h3','📜 قوانین و مقررات سامانه یکپارچه ارتباطات کاکتوس');
+ RULES.forEach(([h,p])=>{add('h4',h);add('p',p)});
+ const ok=add('button','✅ خواندم و می‌پذیرم');ok.onclick=()=>{$('tc').checked=true;ov.remove()};
+ document.body.appendChild(ov)}
+const row=document.createElement('label');row.className='tcrow';
+row.innerHTML='<input type="checkbox" id="tc"><span>قوانین و مقررات را خوانده‌ام و می‌پذیرم</span>';
+const lk=document.createElement('a');lk.textContent='مشاهده‌ی قوانین';lk.onclick=e=>{e.preventDefault();showRules()};row.append(lk);
+$('go').before(row);
+if(localStorage.getItem('terms_ok')===VER)$('tc').checked=true;
+function askPw(msg){
+ let p=$('pw');
+ if(!p){p=document.createElement('input');p.id='pw';p.type='password';p.placeholder='🔒 رمز پورت';p.maxLength=40;row.before(p)}
+ $('err').textContent=msg;p.focus()}
+const og=$('go').onclick;
+$('go').onclick=async()=>{
+ const n=$('n').value.trim(),c=$('c').value.trim();
+ if(n.includes('@'))return og();
+ if(!$('tc').checked){
+  $('err').textContent='برای ورود باید قوانین را بخوانی و تیک پذیرش را بزنی';
+  const l=$('login');l.style.animation='none';void l.offsetWidth;l.style.animation='shk .4s';return}
+ localStorage.setItem('terms_ok',VER);
+ window.PORT_SUFFIX='';
+ if(c){
+  const pw=($('pw')&&$('pw').value)||'';
+  const r=await rpc('port_check',{p_code:c,p_pw:pw},5000);
+  if(r==='need'||r==='bad'){askPw(r==='bad'?'رمز اشتباه است':'این پورت رمز دارد، رمز را بنویس');return}
+  if(r==='ok'&&pw)window.PORT_SUFFIX=(await sha('topic|'+c.toLowerCase()+'|'+pw)).slice(0,12)}
+ return og()};
+const _c=sb.channel.bind(sb);
+sb.channel=(n,o)=>{
+ o=o||{};o.config=o.config||{};o.config.broadcast={...(o.config.broadcast||{}),ack:true};
+ if(window.PORT_SUFFIX)n=n+'-'+window.PORT_SUFFIX;
+ const c=_c(n,o),os=c.send.bind(c),raw=Object.getPrototypeOf(c).send.bind(c);
+ c.send=async(m,...r)=>{
+  let res=await os(m,...r);
+  if(m&&m.type==='broadcast'&&(m.event==='chat'||m.event==='file')){
+   for(let i=0;i<3&&res!=='ok';i++){await new Promise(z=>setTimeout(z,700*(i+1)));res=await raw(m,...r)}
+   if(res!=='ok')toast('⚠️ پیام ارسال نشد، اتصال اینترنت را بررسی کن',5000)}
+  return res};
+ c.on('broadcast',{event:'repw'},()=>{toast('🔒 مدیر رمز پورت را تغییر داد. دوباره وارد شو',3000);setTimeout(()=>location.reload(),3000)});
+ return c};
+const am=$('am');
+if(am){const old=am.onclick;
+ am.onclick=()=>{old();const ap=$('apop');if(ap.style.display!=='block')return;
+  const b=document.createElement('button');b.textContent='🔒 رمز پورت';
+  b.onclick=async()=>{
+   ap.style.display='none';
+   const pw=prompt('رمز جدید پورت را بنویس (خالی بگذار تا رمز حذف شود):');if(pw===null)return;
+   const ok=await rpc('set_pw',{p_code:$('c').value.trim().toLowerCase(),p_name:localStorage.getItem('myname'),p_secret:localStorage.getItem('cactus_secret'),p_pw:pw});
+   if(ok){ch.send({type:'broadcast',event:'repw',payload:{}});toast(pw?'🔒 رمز تنظیم شد':'🔓 رمز حذف شد',3500);setTimeout(()=>location.reload(),2500)}
+   else toast('فقط مدیر پورت می‌تواند رمز بگذارد (یا کد SQL اجرا نشده است)',6000)};
+  ap.appendChild(b)}}
+const _o=window.offer;
+function prio(to){[1800,6500].forEach(ms=>setTimeout(()=>{
+ const pc=pcs['o'+to];if(!pc)return;
+ pc.getSenders().forEach(s=>{if(!s.track)return;
+  try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+   if(s.track.kind==='audio'){p.encodings[0].priority='high';p.encodings[0].networkPriority='high'}
+   else{p.encodings[0].priority='low';p.encodings[0].networkPriority='low';p.degradationPreference='maintain-framerate'}
+   s.setParameters(p).catch(()=>{})}catch(e){}})},ms))}
+if(_o)window.offer=function(to){const r=_o.apply(this,arguments);prio(to);return r};
+setInterval(()=>{Object.keys(pcs).filter(k=>k[0]==='i').forEach(k=>{try{pcs[k].getReceivers().forEach(r=>{r.jitterBufferTarget=250})}catch(e){}})},3000);
+})();
