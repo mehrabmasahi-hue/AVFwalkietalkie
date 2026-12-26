@@ -318,3 +318,49 @@ function nextClip(){
  a.onended=done;a.onerror=done;a.play().catch(done)}
 window.play=p=>{q.push(p);if(q.length>4)q.splice(0,q.length-2);nextClip()};
 })();
+/*cactus-video*/
+(()=>{
+const _g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+navigator.mediaDevices.getUserMedia=c=>{
+ if(c&&c.video){const v=c.video===true?{}:c.video;c={...c,video:{...v,width:{ideal:320},height:{ideal:240},frameRate:{ideal:15,max:15}}}}
+ return _g(c)};
+const RPC=window.RTCPeerConnection;
+if(RPC){
+ const W=function(cfg){cfg={...(cfg||{})};
+  cfg.iceServers=[...(cfg.iceServers||[]),{urls:['stun:stun.cloudflare.com:3478','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},...(window.CACTUS_TURN||[])];
+  return new RPC(cfg)};
+ W.prototype=RPC.prototype;window.RTCPeerConnection=W}
+const _sig=window.sig,pend={};
+window.sig=async function(m){
+ if(m.to!==id&&m.to!=='all')return;
+ if(m.k==='ice'){const key=(m.role==='o'?'i':'o')+m.from,pc=pcs[key];
+  if(!pc||!pc.remoteDescription){(pend[key]=pend[key]||[]).push(m.c);return}}
+ await _sig(m);
+ if(m.k==='offer'||m.k==='answer'){
+  const key=(m.k==='offer'?'i':'o')+m.from,pc=pcs[key];
+  if(pc)(pend[key]||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}))}};
+const _o=window.offer;
+function shape(to){[1500,6000].forEach(ms=>setTimeout(()=>{
+ const pc=pcs['o'+to];if(!pc)return;
+ const n=Math.max(1,Object.keys(pcs).filter(k=>k[0]==='o').length);
+ pc.getSenders().forEach(s=>{
+  if(!s.track||s.track.kind!=='video')return;
+  try{const p=s.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+   p.encodings[0].maxBitrate=Math.max(100000,Math.round(300000/n));
+   p.encodings[0].maxFramerate=15;
+   s.setParameters(p).catch(()=>{})}catch(e){}})},ms))}
+window.offer=function(to){const r=_o.apply(this,arguments);shape(to);return r};
+setInterval(()=>{
+ if(typeof ch==='undefined'||!ch)return;
+ Object.keys(pcs).forEach(k=>{
+  const pc=pcs[k],s=pc.connectionState;
+  if(s!=='failed'&&s!=='closed')return;
+  try{pc.close()}catch(e){}delete pcs[k];
+  const peer=k.slice(1);
+  if(k[0]==='i')vid(peer,null);
+  else if(cam&&cam.getVideoTracks().length&&Object.values(ch.presenceState()).flat().some(p=>p.id===peer))window.offer(peer)})},5000);
+const _v=window.vid;
+window.vid=function(k,s,mute){
+ _v(k,s,mute);const v=$('v'+k);
+ if(v&&s){const p=()=>{const r=v.play();if(r)r.catch(()=>toast('برای دیدن تصویر، یک بار صفحه رو لمس کن',4000))};v.onloadedmetadata=p;p()}};
+})();
