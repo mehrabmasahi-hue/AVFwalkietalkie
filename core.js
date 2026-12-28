@@ -488,9 +488,9 @@ div[style*="z-index:200"]>div{animation:tin .3s ease;-webkit-backdrop-filter:blu
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 const sp=document.createElement('div');
 sp.style.cssText='position:fixed;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);transition:opacity .5s';
-sp.innerHTML='<img src="logo.png" alt="" style="width:112px;height:112px;border-radius:30px;animation:pop .8s ease both;box-shadow:0 22px 54px color-mix(in srgb,var(--ac) 45%,transparent)"><b style="font-size:18px;opacity:.85">سامانه یکپارچه ارتباطات کاکتوس</b>';
+sp.innerHTML='<img src="splash.gif" alt="" style="width:min(70vw,280px);height:auto;border-radius:30px;animation:pop .8s ease both;box-shadow:0 22px 54px color-mix(in srgb,var(--ac) 45%,transparent)"><b style="font-size:18px;opacity:.85">سامانه یکپارچه ارتباطات کاکتوس</b>';
 document.body.appendChild(sp);
-setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),500)},1000);
+setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>sp.remove(),500)},5500);
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 ptt.addEventListener('pointerdown',()=>vib(25));
 const tb=$('tabs');if(tb)tb.addEventListener('click',()=>vib(10));
