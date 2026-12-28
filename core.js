@@ -137,7 +137,7 @@ if(am){const old=am.onclick;
   add('👑 تغییر مدیر',pickAdmin);add('✏️ تغییر نام گروه',rename);add('🎞 پخش ویدیو از گوشی',playVideo)}}
 })();
 (()=>{
-const U='https://fwfjadiqqopjyvhtaqmb.supabase.co',K='sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON';
+const U='https://sndqtliabbjxjvpvmgob.supabase.co',K='sb_publishable_cdy57tPl9krLYw7GVstKTg_xa3UZmXm';
 let S={},tok='';window.SUPER=0;
 const CSS=`#apop{border-radius:18px!important;padding:8px!important;min-width:250px!important;border:1px solid #8883}#apop button{text-align:right;border:0!important;background:transparent!important;padding:12px 14px!important;border-radius:12px;margin:2px 0!important;font-size:15px}#apop button:active{background:#8882!important}#am{box-shadow:0 4px 14px #0003;background:var(--card)}
 .sp{position:fixed;inset:0;z-index:150;background:var(--bg);color:var(--fg);overflow:auto;padding:0 14px 60px;text-align:right}.sp *{box-sizing:border-box}
@@ -497,7 +497,7 @@ const tb=$('tabs');if(tb)tb.addEventListener('click',()=>vib(10));
 })();
 /*cactus-rules*/
 (()=>{
-const U='https://fwfjadiqqopjyvhtaqmb.supabase.co',K='sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON',VER='1';
+const U='https://sndqtliabbjxjvpvmgob.supabase.co',K='sb_publishable_cdy57tPl9krLYw7GVstKTg_xa3UZmXm',VER='1';
 async function rpc(n,a,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||6000);
  try{const r=await fetch(U+'/rest/v1/rpc/'+n,{method:'POST',signal:ac.signal,headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(a||{})});
   const t=await r.text();return r.ok&&t?JSON.parse(t):null}catch(e){return null}finally{clearTimeout(tm)}}

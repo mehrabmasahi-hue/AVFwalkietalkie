@@ -1,5 +1,5 @@
 (()=>{
-const raw=supabase.createClient('https://fwfjadiqqopjyvhtaqmb.supabase.co','sb_publishable_tTNsS1RqgI2eQYxrObBrMg__w_jvUON');
+const raw=supabase.createClient('https://sndqtliabbjxjvpvmgob.supabase.co','sb_publishable_cdy57tPl9krLYw7GVstKTg_xa3UZmXm');
 const code=()=>$('c').value.trim(),me=()=>localStorage.getItem('myname')||'';
 const boss=()=>!!window.ADMIN&&me().toLowerCase()===window.ADMIN;
 const args=()=>({p_code:code(),p_name:me(),p_secret:localStorage.getItem('cactus_secret')});
