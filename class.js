@@ -6,8 +6,8 @@ const args=()=>({p_code:code(),p_name:me(),p_secret:localStorage.getItem('cactus
 let priv=null,tok='',members=[],busy=0,first=1;
 const asked=new Set();
 const play0=window.play,sig0=window.sig;
-window.play=()=>{};window.sig=()=>{};
-document.head.insertAdjacentHTML('beforeend','<style>body.noclass #p1,body.noclass #p2{opacity:.3;pointer-events:none}#clsbar{margin:8px auto;max-width:420px;font-size:13px}#clsbar button{margin:4px 0}</style>');
+let live=0;const setLive=m=>{live=m==='live';document.body.classList.toggle('live',live)};window.play=()=>{};window.sig=d=>{if(live)sig0(d)};
+document.head.insertAdjacentHTML('beforeend','<style>body.noclass #p1,body.noclass #p2{opacity:.3;pointer-events:none}body.noclass.live #p2{opacity:1;pointer-events:auto}body.noclass #cam{pointer-events:none}#clsbar{margin:8px auto;max-width:420px;font-size:13px}#clsbar button{margin:4px 0}</style>');
 document.body.classList.add('noclass');
 const bar=document.createElement('div');bar.id='clsbar';
 const info=document.createElement('div'),btn=document.createElement('button');
@@ -59,10 +59,11 @@ btn.onclick=()=>{
 const _c=sb.channel.bind(sb);
 sb.channel=(n,o)=>{const c=_c(n,o),os=c.send.bind(c);
  c.send=(m,...r)=>{
-  if(m.event==='audio'||m.event==='sig')return priv?priv.send(m):Promise.resolve('ok');
+  if(m.event==='mode')setLive(m.payload.m);if(m.event==='sig'&&live)return os(m,...r);if(m.event==='audio'||m.event==='sig')return priv?priv.send(m):Promise.resolve('ok');
   return os(m,...r)};
  c.on('broadcast',{event:'clschg'},()=>sync())
   .on('broadcast',{event:'clsreq'},({payload})=>{if(boss()){asked.add(String(payload.name));toast('✋ '+payload.name+' درخواست ورود دارد');draw()}});
+ c.on('broadcast',{event:'mode'},({payload})=>setLive(payload.m));
  return c};
 setInterval(sync,5000);
 })();
