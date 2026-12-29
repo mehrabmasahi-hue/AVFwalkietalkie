@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ویس به متن — روی گوشی شما</title>
+<meta name="description" content="تبدیل فایل صوتی و ویدیویی فارسی به متن، کامل روی گوشی شما. صدا از گوشی بیرون نمی‌رود.">
+<link rel="stylesheet" href="style.css?v=__ASSET_VERSION__">
+</head>
+<body data-mode="standalone">
+<main class="page">
+  <header class="head">
+    <h1>ویس به متن</h1>
+    <p class="sub">فایل صوتی یا ویدیویی فارسی را روی همین گوشی به متن تبدیل می‌کند؛ صدا از گوشی بیرون نمی‌رود.</p>
+  </header>
+
+  <section class="card" aria-labelledby="model-title">
+    <div class="row">
+      <h2 id="model-title">مدل فارسی</h2>
+      <span id="model-state" class="badge">در حال بررسی…</span>
+    </div>
+    <p id="model-note" class="note"></p>
+    <div id="download-progress" class="progress" hidden>
+      <div id="download-bar" class="bar"></div>
+    </div>
+    <div class="actions">
+      <button id="download-btn" type="button" class="primary" hidden></button>
+      <button id="delete-btn" type="button" class="ghost danger" hidden>حذف مدل از گوشی</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="file-title">
+    <h2 id="file-title">انتخاب فایل</h2>
+    <p id="caps-note" class="note"></p>
+    <label id="file-label" class="file-pick">
+      <span>فایل صوتی یا ویدیویی را انتخاب کنید</span>
+      <input id="file-input" type="file" accept="audio/*,video/*">
+    </label>
+    <div id="job-progress" class="progress" hidden>
+      <div id="job-bar" class="bar"></div>
+    </div>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="result-card" class="card" aria-labelledby="result-title" hidden>
+    <h2 id="result-title">متن</h2>
+    <p id="result-summary" class="note"></p>
+    <div id="view-toggle" class="view-toggle" role="group" aria-label="نمای متن">
+      <button id="view-clean-btn" type="button" aria-pressed="true">متن تمیز</button>
+      <button id="view-raw-btn" type="button" aria-pressed="false">متن خام</button>
+    </div>
+    <p id="result-hint" class="note">هر بخش را می‌توانید ویرایش کنید؛ متن خام دست‌نخورده می‌ماند.</p>
+    <div id="result-segments" class="segments"></div>
+    <p id="result-text" class="result-text"></p>
+    <div class="actions">
+      <button id="copy-clean-btn" type="button" class="primary">کپی متن تمیز</button>
+      <button id="copy-raw-btn" type="button" class="ghost">کپی متن خام</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>متن‌باز با مجوز GPL-3.0-or-later؛ موتور TinyASR و مدل فارسی آن روی گوشی اجرا می‌شوند و هیچ داده‌ای به سرور فرستاده نمی‌شود.</p>
+  </footer>
+</main>
+<script src="protocol.js?v=__ASSET_VERSION__"></script>
+<script src="clean.js?v=__ASSET_VERSION__"></script>
+<script src="engine.js?v=__ASSET_VERSION__"></script>
+<script src="app.js?v=__ASSET_VERSION__"></script>
+</body>
+</html>

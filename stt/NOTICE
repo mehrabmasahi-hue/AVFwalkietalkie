@@ -1,0 +1,34 @@
+jibi-voice-engine
+Copyright (C) 2026 the jibi-voice-engine contributors
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version. See LICENSE for the full text.
+
+Attribution — this module is a thin, separate open-source wrapper
+around the following upstream work. It does not redistribute their
+binaries; the browser downloads them, pinned by commit/revision and
+SHA-256 (see README.md), directly from upstream at first use.
+
+* TinyASR engine (WebAssembly build `tinyasr.wasm`) and the
+  `tinypar` punctuation/capitalization model (`tinypar.tpar.gz`):
+  dkaraush/tinyasr, commit 39021c5372df3d311c9968583c60331e03ab097b
+  https://github.com/dkaraush/tinyasr
+  License: GPL-3.0-or-later. The recognition-worker protocol in
+  public/engine.js is adapted from the upstream web demo.
+
+* Persian ASR model `fa.tzf.gz` (fa, v2) and the bundled
+  `silero_vad.onnx.gz`:
+  TelegramMessenger/TinyASR on Hugging Face,
+  revision 7a22af6ecb5b28aab96afb92be6b528b079a4d7d
+  https://huggingface.co/TelegramMessenger/TinyASR
+  License: GPL-3.0-or-later (per the upstream model repository).
+
+* Silero VAD (voice activity detection model inside
+  `silero_vad.onnx.gz`): Silero Team, https://github.com/snakers4/silero-vad
+  License: MIT. Redistributed upstream as part of the TinyASR model
+  bundle above; this module only downloads that pinned bundle file.
+
+No microphone is used. No audio or transcript is sent to any server
+by this module.
