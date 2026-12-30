@@ -1,3 +1,4 @@
+import 'rules.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -83,6 +84,10 @@ class _Login extends State<Login> {
         return;
       }
       final p = await SharedPreferences.getInstance();
+      if (p.getBool('rules') != true) {
+        if (!mounted || !await showRules(context)) { if (mounted) setState(() => busy = false); return; }
+        await p.setBool('rules', true);
+      }
       final secret = p.getString('secret') ?? rnd();
       await p.setString('secret', secret);
       if (await sb.rpc('claim_name', params: {'p_name': n, 'p_secret': secret}) != true) throw 'این اسم روی دستگاه دیگری ثبت شده است';
@@ -119,6 +124,7 @@ class _Login extends State<Login> {
                 field(code, 'پورت'),
                 field(pw, 'رمز پورت (اگر دارد)', hide: true),
                 FilledButton(style: FilledButton.styleFrom(backgroundColor: orange, minimumSize: const Size.fromHeight(52)), onPressed: busy ? null : enter, child: Text(busy ? '...' : 'ورود')),
+                TextButton(onPressed: () => showRules(context), child: const Text('قوانین')),
                 Text(msg, style: const TextStyle(color: Colors.red)),
               ]))));
 }
@@ -145,8 +151,8 @@ class _Room extends State<Room> {
   Timer? timer, limit;
   int tab = 0;
   bool live = false, living = false;
-  late final Rtc call = Rtc(id, (m) => cls?.sendBroadcastMessage(event: 'sig', payload: m));
-  late final Rtc show = Rtc(id, (m) => room.sendBroadcastMessage(event: 'sig', payload: m));
+  late final Rtc call = Rtc(id, (m) => cls?.cast('sig', m));
+  late final Rtc show = Rtc(id, (m) => room.cast('sig', m));
   Iterable<String> get peers => room.presenceState().expand((s) => s.presences).map((x) => '${x.payload['id']}').where((x) => x != id);
 
   void onMode(Map m) {
@@ -163,12 +169,12 @@ class _Room extends State<Room> {
   Future<void> toggleLive() async {
     if (living) {
       living = false;
-      await room.sendBroadcastMessage(event: 'mode', payload: {'from': id, 'm': ''});
+      await room.cast('mode', {'from': id, 'm': ''});
       await show.stop();
     } else {
       await call.stop();
       living = true;
-      await room.sendBroadcastMessage(event: 'mode', payload: {'from': id, 'm': 'live'});
+      await room.cast('mode', {'from': id, 'm': 'live'});
       try { await show.start(peers); } catch (e) { living = false; }
     }
     up(() {});
@@ -198,7 +204,7 @@ class _Room extends State<Room> {
         .onBroadcast(event: 'sig', callback: (p) { if (live || living) show.handle(body(p)); })
         .onPresenceJoin((e) {
           if (!living) return;
-          room.sendBroadcastMessage(event: 'mode', payload: {'from': id, 'm': 'live'});
+          room.cast('mode', {'from': id, 'm': 'live'});
           for (final x in e.newPresences) { show.offer('${x.payload['id']}'); }
         })
         .onPresenceSync((_) => up(() => online = room.presenceState().expand((s) => s.presences).map((x) => '${x.payload['name']}').toSet().toList()))
@@ -267,7 +273,7 @@ class _Room extends State<Room> {
     final path = await rec.stop();
     if (path == null || cls == null) return;
     final data = base64Encode(await File(path).readAsBytes());
-    await cls!.sendBroadcastMessage(event: 'audio', payload: {'name': widget.name, 'mime': 'audio/mp4', 'data': data});
+    await cls!.cast('audio', {'name': widget.name, 'mime': 'audio/mp4', 'data': data});
     up(() => status = 'ارسال شد ✓');
   }
 
@@ -277,7 +283,7 @@ class _Room extends State<Room> {
     input.clear();
     final m = {'name': widget.name, 'text': t, 'from': id};
     up(() => msgs.add(m));
-    await room.sendBroadcastMessage(event: 'chat', payload: m);
+    await room.cast('chat', m);
     try { await sb.rpc('post_msg', params: {...me, 'p_text': t}); } catch (_) {}
   }
 
@@ -300,7 +306,7 @@ class _Room extends State<Room> {
     try {
       await sb.rpc('class_set', params: {...me, 'p_members': sel.toList()});
       asked.removeAll(sel);
-      await room.sendBroadcastMessage(event: 'clschg', payload: {});
+      await room.cast('clschg', {});
       await sync();
     } catch (e) {
       up(() => status = 'ثبت نشد');
@@ -324,7 +330,7 @@ class _Room extends State<Room> {
         Expanded(
             child: ListView(reverse: true, padding: const EdgeInsets.all(12), children: [
           for (final m in msgs.reversed)
-            Card(color: m['name'] == widget.name ? const Color(0xFFFFE8CC) : null, child: ListTile(title: Text('${m['text']}'), subtitle: Text('${m['name']}')))
+            Card(color: m['name'] == widget.name ? const Color(0xFFFFE8CC) : null, child: ListTile(title: Text('${m['text'] ?? '📎 ${m['fname'] ?? 'فایل'} (در سایت باز کنید)'}'), subtitle: Text('${m['name']}')))
         ])),
         Padding(
             padding: const EdgeInsets.all(8),
@@ -359,7 +365,7 @@ class _Room extends State<Room> {
                 ? IconButton(onPressed: pick, icon: Badge(isLabelVisible: asked.isNotEmpty, label: Text('${asked.length}'), child: const Icon(Icons.group_add)))
                 : IconButton(
                     onPressed: () {
-                      room.sendBroadcastMessage(event: 'clsreq', payload: {'name': widget.name});
+                      room.cast('clsreq', {'name': widget.name});
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('درخواست فرستاده شد')));
                     },
                     icon: const Icon(Icons.back_hand)),
