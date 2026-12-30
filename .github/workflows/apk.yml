@@ -11,7 +11,7 @@ jobs:
         with: {channel: stable}
       - run: |
           flutter create --platforms=android --org io.okaym --project-name cactus build_app
-          cp lib/main.dart build_app/lib/main.dart
+          cp lib/*.dart build_app/lib/
           rm -rf build_app/test build_app/android/app/src/main/res/mipmap-*dpi
           cp -r res/. build_app/android/app/src/main/res/
           cd build_app
