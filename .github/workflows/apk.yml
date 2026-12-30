@@ -1,0 +1,27 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable}
+      - run: |
+          flutter create --platforms=android --org io.okaym --project-name cactus build_app
+          cp lib/main.dart build_app/lib/main.dart
+          rm -rf build_app/test build_app/android/app/src/main/res/mipmap-*dpi
+          cp -r res/. build_app/android/app/src/main/res/
+          cd build_app
+          F=android/app/src/main/AndroidManifest.xml
+          for p in INTERNET ACCESS_NETWORK_STATE CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS POST_NOTIFICATIONS; do
+            sed -i "/<application/i <uses-permission android:name=\"android.permission.$p\"/>" $F
+          done
+          sed -i 's/android:label="cactus"/android:label="کاکتوس"/' $F
+          sed -i -E 's/minSdk(Version)?( *=? *)flutter\.minSdkVersion/minSdk\2 26/' android/app/build.gradle*
+          flutter pub add 'supabase_flutter:^2.5.0' 'record:^6.0.0' 'audioplayers:^6.0.0' 'permission_handler:^11.3.0' 'connectivity_plus:^6.0.0' 'shared_preferences:^2.2.0' 'crypto:^3.0.0' 'path_provider:^2.1.0' flutter_webrtc
+          flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with: {name: cactus-apk, path: build_app/build/app/outputs/flutter-apk/app-release.apk}
